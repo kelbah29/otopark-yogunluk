@@ -28,6 +28,7 @@ export default function Home() {
   const [hideNoData, setHideNoData] = useState(false);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [geoStatus, setGeoStatus] = useState<GeoStatus>("idle");
+  const [showTraffic, setShowTraffic] = useState(false);
 
   const districts = useMemo(() => {
     const set = new Set(parks.map((p) => p.district).filter(Boolean));
@@ -175,7 +176,19 @@ export default function Home() {
             selectedParkId={selectedParkId}
             onSelectPark={setSelectedParkId}
             userLocation={userLocation}
+            showTraffic={showTraffic}
           />
+          <div className="pointer-events-none absolute top-3 right-3 z-[1000]">
+            <button
+              type="button"
+              onClick={() => setShowTraffic((v) => !v)}
+              className={`pointer-events-auto rounded-lg px-3 py-1.5 text-xs font-medium shadow-sm ring-1 ring-line backdrop-blur ${
+                showTraffic ? "bg-accent text-white" : "bg-panel/95 text-ink"
+              }`}
+            >
+              🚗 Trafik yoğunluğu {showTraffic ? "açık" : "kapalı"}
+            </button>
+          </div>
           <div className="pointer-events-none absolute bottom-4 left-4 z-[1000]">
             <div className="pointer-events-auto">
               <DensityLegend />

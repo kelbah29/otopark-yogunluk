@@ -72,6 +72,7 @@ interface ParkMapProps {
   selectedParkId?: number | null;
   onSelectPark?: (id: number) => void;
   userLocation?: { lat: number; lng: number } | null;
+  showTraffic?: boolean;
 }
 
 export function ParkMap({
@@ -79,6 +80,7 @@ export function ParkMap({
   selectedParkId = null,
   onSelectPark,
   userLocation = null,
+  showTraffic = false,
 }: ParkMapProps) {
   const markerRefs = useRef(new Map<number, L.Marker>());
 
@@ -106,6 +108,14 @@ export function ParkMap({
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
+      {showTraffic && (
+        <TileLayer
+          url="/api/traffic/tile/{z}/{x}/{y}.png"
+          opacity={0.75}
+          zIndex={210}
+          attribution='Trafik verisi &copy; <a href="https://www.tomtom.com">TomTom</a>'
+        />
+      )}
       <FlyToSelected position={selectedPosition} />
       <FlyToUserOnce position={userLocation ? [userLocation.lat, userLocation.lng] : null} />
       {userLocation && (
