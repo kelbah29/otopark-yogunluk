@@ -10,9 +10,10 @@ interface ParkCardProps {
   park: ParkListItem;
   isSelected: boolean;
   onSelect: () => void;
+  distanceKm?: number | null;
 }
 
-export function ParkCard({ park, isSelected, onSelect }: ParkCardProps) {
+export function ParkCard({ park, isSelected, onSelect, distanceKm = null }: ParkCardProps) {
   const density = getDensityInfo(park);
   const lat = Number(park.lat);
   const lng = Number(park.lng);
@@ -68,6 +69,7 @@ export function ParkCard({ park, isSelected, onSelect }: ParkCardProps) {
           </div>
           <p className="text-xs text-ink-dim">
             {park.district} · {park.parkType.toLocaleLowerCase("tr-TR")}
+            {distanceKm !== null && <> · {distanceKm.toFixed(1)} km</>}
           </p>
 
           <div className="mt-2 flex items-center gap-2">

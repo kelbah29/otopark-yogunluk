@@ -41,13 +41,45 @@ function FlyToSelected({ position }: FlyToSelectedProps) {
   return null;
 }
 
+function FlyToUserOnce({ position }: { position: [number, number] | null }) {
+  const map = useMap();
+  const hasFlown = useRef(false);
+  useEffect(() => {
+    if (position && !hasFlown.current) {
+      hasFlown.current = true;
+      map.flyTo(position, 14, { duration: 0.8 });
+    }
+  }, [position, map]);
+  return null;
+}
+
+const userLocationIcon = L.divIcon({
+  className: "",
+  html: `<div style="
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background: #2f6fe0;
+    border: 3px solid rgba(255,255,255,0.95);
+    box-shadow: 0 0 0 4px rgba(47,111,224,0.25);
+  "></div>`,
+  iconSize: [16, 16],
+  iconAnchor: [8, 8],
+});
+
 interface ParkMapProps {
   parks: ParkListItem[];
   selectedParkId?: number | null;
   onSelectPark?: (id: number) => void;
+  userLocation?: { lat: number; lng: number } | null;
 }
 
-export function ParkMap({ parks, selectedParkId = null, onSelectPark }: ParkMapProps) {
+export function ParkMap({
+  parks,
+  selectedParkId = null,
+  onSelectPark,
+  userLocation = null,
+}: ParkMapProps) {
   const markerRefs = useRef(new Map<number, L.Marker>());
 
   const selectedPark = selectedParkId
@@ -75,6 +107,12 @@ export function ParkMap({ parks, selectedParkId = null, onSelectPark }: ParkMapP
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <FlyToSelected position={selectedPosition} />
+      <FlyToUserOnce position={userLocation ? [userLocation.lat, userLocation.lng] : null} />
+      {userLocation && (
+        <Marker position={[userLocation.lat, userLocation.lng]} icon={userLocationIcon}>
+          <Popup>Konumunuz</Popup>
+        </Marker>
+      )}
       {parks.map((park) => {
         const lat = Number(park.lat);
         const lng = Number(park.lng);
